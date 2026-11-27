@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>แผนที่สถานะ อปท. จังหวัดชัยภูมิ</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -174,8 +174,8 @@ body{margin:0;font-family:'Sarabun',sans-serif}
 </div>
 </div>
 
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 var map=L.map('map',{center:[15.8068,102.0315],zoom:9});
@@ -245,22 +245,38 @@ map.addLayer(clusterGroup);
 var allFeatures=[];
 var allLayers=[];
 
-fetch('data/chaiyaphum-v4-all.geojson')
+console.log("🔄 กำลังโหลดไฟล์ GeoJSON...");
+
+fetch('data/chaiyaphum-v4-all.geojson?v='+Date.now())
 .then(function(res){
-if(!res.ok)throw new Error('Load failed: '+res.status);
+if(!res.ok)throw new Error('โหลดไฟล์ไม่สำเร็จ (HTTP '+res.status+') - ตรวจสอบชื่อไฟล์และโฟลเดอร์ให้ถูกต้อง');
 return res.json();
 })
 .then(function(geojson){
+console.log("✅ โหลด GeoJSON สำเร็จ! พบข้อมูลทั้งหมด:", geojson.features.length, "รายการ");
 allFeatures=geojson.features;
+
 allFeatures.forEach(function(f){
-var p=f.properties;
+var p=f.properties||{};
+
+if(!f.geometry||f.geometry.type!=='Point'){
+console.warn("⚠️ ข้ามฟีเจอร์ที่ไม่ใช่จุด:", p.name);
+return;
+}
+
 var c=f.geometry.coordinates;
 var lng=c[0],lat=c[1];
+
+if(isNaN(lat)||isNaN(lng)){
+console.warn("⚠️ พิกัดไม่ถูกต้องสำหรับ:", p.name);
+return;
+}
+
 var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
 var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
 
-var html = '<div class="popup-title">'+p.name+'</div>'
-+ '<div class="popup-row"><b>ประเภท:</b> '+p.type+'</div>'
+var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
++ '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
 + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
 + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่รายงานการเงินที่ผ่านการตรวจสอบจาก สตง.แล้ว ทางสื่ออิเล็กทรอนิกส์:</b> '+statusTxt+'</div>'
 + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
@@ -271,30 +287,34 @@ html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #cc
 if (p.submit_date) {
   html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
 }
-
 if (p.note) {
   html += '<div class="popup-row"><b>หมายเหตุ:</b> '+p.note+'</div>';
 }
 
-// ลิงก์รายงาน
-if (p.url && p.url.indexOf('http') === 0) {
+if (p.url && String(p.url).indexOf('http') === 0) {
   html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
 }
 
-// ลิงก์นำทาง Google Maps
 var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
 html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
 
 var marker=L.marker([lat,lng],{icon:makeIcon(p)});
 marker.bindPopup(html);
-marker.on('click', function(e) { this.openPopup(); });
 marker.bindTooltip(p.short_name||p.name,{direction:'top',offset:[0,-32]});
 marker._props=p;
 marker._yearGroup=getYearGroup(p);
 allLayers.push(marker);
 });
+
+console.log("✅ สร้าง Marker สำเร็จจำนวน:", allLayers.length, "จุด");
+
+if(allLayers.length===0){
+alert("คำเตือน: ไม่พบข้อมูลจุดที่ถูกต้อง โปรดตรวจสอบ Console (F12)");
+}
+
 clusterGroup.addLayers(allLayers);
 if(allLayers.length>0)map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
+
 var amphoes=[];
 allFeatures.forEach(function(f){
 var a=f.properties.amphoe;
@@ -306,13 +326,14 @@ amphoes.forEach(function(a){
 var o=document.createElement('option');
 o.value=a;o.textContent=a;selA.appendChild(o);
 });
+
 addLegend();
 updateStats(allFeatures);
 applyFilters();
 })
 .catch(function(err){
-console.error(err);
-alert('เกิดข้อผิดพลาด: '+err.message);
+console.error("❌ เกิดข้อผิดพลาด:", err);
+alert('เกิดข้อผิดพลาดในการโหลดข้อมูล: '+err.message+'\n\n💡 แนะนำ: กรุณาเปิดไฟล์ผ่าน "Live Server" ใน VS Code หรืออัปโหลดขึ้น GitHub Pages');
 });
 
 function applyFilters(){
@@ -487,15 +508,12 @@ var t=p.type||'อื่นๆ';
 var y=String(p.latest_year||'').trim();
 var rs = (p.report_status_2569 === 'ส่งแล้ว' || p.submit_date) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 
-// Amphoe stats
 if(!amphoeStats[a])amphoeStats[a]={done:0,pending:0};
 if(p.status==='done')amphoeStats[a].done++; else amphoeStats[a].pending++;
 
-// Type stats
 if(!typeStats[t])typeStats[t]={done:0,pending:0};
 if(p.status==='done')typeStats[t].done++; else typeStats[t].pending++;
 
-// Year stats
 if(p.status==='done'){
     if(y==='2568'||y==='68')yearStats['2568']++;
     else if(y==='2567'||y==='67')yearStats['2567']++;
@@ -505,7 +523,6 @@ if(p.status==='done'){
     else yearStats['ไม่ระบุ']++;
 }
 
-// Report Status 2569 stats
 if(!reportStats[rs]) reportStats[rs] = 0;
 reportStats[rs]++;
 });
@@ -518,7 +535,6 @@ var percent=((totalDone/total)*100).toFixed(1);
 var report2569Sent = reportStats['ส่งแล้ว'] || 0;
 var report2569NotSent = reportStats['ยังไม่ส่ง'] || 0;
 
-// Build Amphoe Bars
 var amphoeArr=Object.keys(amphoeStats).map(function(k){return[k,amphoeStats[k]];});
 amphoeArr.sort(function(a,b){return(b[1].done+b[1].pending)-(a[1].done+a[1].pending);});
 var maxA=Math.max.apply(null,amphoeArr.map(function(e){return e[1].done+e[1].pending;}));
@@ -530,7 +546,6 @@ var pct=(ta/maxA)*100;
 amphoeBars+='<div class="bar-row"><div class="bar-label">'+name+'</div><div class="bar-track"><div class="bar-fill green" style="width:'+pct+'%;">'+(s.done>0?s.done:'')+'</div></div><div style="min-width:50px;text-align:right;font-size:12px;">'+s.done+'/'+ta+'</div></div>';
 });
 
-// Build Type Bars
 var typeArr=Object.keys(typeStats).map(function(k){return[k,typeStats[k]];});
 typeArr.sort(function(a,b){return(b[1].done+b[1].pending)-(a[1].done+a[1].pending);});
 var maxT=Math.max.apply(null,typeArr.map(function(e){return e[1].done+e[1].pending;}));
@@ -542,7 +557,6 @@ var pct=(tt/maxT)*100;
 typeBars+='<div class="bar-row"><div class="bar-label">'+name+'</div><div class="bar-track"><div class="bar-fill green" style="width:'+pct+'%;">'+(s.done>0?s.done:'')+'</div></div><div style="min-width:50px;text-align:right;font-size:12px;">'+s.done+'/'+tt+'</div></div>';
 });
 
-// Build Year Bars
 var yearRows='';
 var ycm={'2568':'#1b8a3a','2567':'#5cb85c','2566':'#f0ad4e','2565':'#e87d0d','2564 หรือเก่า':'#c9302c','ไม่ระบุ':'#6c757d'};
 var maxY=Math.max.apply(null,Object.keys(yearStats).map(function(k){return yearStats[k];}));
@@ -553,7 +567,6 @@ var pct=(cnt/maxY)*100;
 yearRows+='<div class="bar-row"><div class="bar-label">ปี '+y+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+ycm[y]+';">'+cnt+'</div></div></div>';
 }
 
-// Build Report 2569 Bars
 var reportBars = '<div class="bar-row"><div class="bar-label">ส่งแล้ว</div><div class="bar-track"><div class="bar-fill" style="width:'+(report2569Sent/total*100)+'%;background:#28a745;">'+report2569Sent+'</div></div></div>'
                + '<div class="bar-row"><div class="bar-label">ยังไม่ส่ง</div><div class="bar-track"><div class="bar-fill" style="width:'+(report2569NotSent/total*100)+'%;background:#dc3545;">'+report2569NotSent+'</div></div></div>';
 
@@ -563,12 +576,10 @@ document.getElementById('dashboardBody').innerHTML=
 +'<div class="kpi-card green"><div class="kpi-label">✔ เผยแพร่รายงานการเงินผ่านทางสื่ออิเล็กทรอนิกส์แล้ว</div><div class="kpi-value">'+totalDone+'</div><div class="kpi-label">'+percent+'%</div></div>'
 +'<div class="kpi-card red"><div class="kpi-label">✖ ยังไม่เผยแพร่ผ่านสื่ออิเล็กทรอนิกส์</div><div class="kpi-value">'+totalPending+'</div><div class="kpi-label">'+(100-percent).toFixed(1)+'%</div></div>'
 +'</div>'
-// เพิ่มแถวที่ 2 สำหรับการส่ง 2569
 +'<div class="kpi-grid">'
 +'<div class="kpi-card green" style="background:linear-gradient(135deg,#1b8a3a,#28a745)"><div class="kpi-label">✔ ส่งรายงาน 2569 แล้ว</div><div class="kpi-value">'+report2569Sent+'</div><div class="kpi-label">แห่ง</div></div>'
 +'<div class="kpi-card orange"><div class="kpi-label">✖ ยังไม่ส่งรายงาน 2569</div><div class="kpi-value">'+report2569NotSent+'</div><div class="kpi-label">แห่ง</div></div>'
 +'</div>'
-
 +'<div class="chart-container"><h3>📊 สถิติการส่งรายงานการเงิน ปี 2569</h3>'+reportBars+'</div>'
 +'<div class="chart-container"><h3>📊 สถิติแยกตามอำเภอ ('+amphoeArr.length+' อำเภอ)</h3>'+amphoeBars+'</div>'
 +'<div class="chart-container"><h3>📊 สถิติแยกตามประเภท</h3>'+typeBars+'</div>'
