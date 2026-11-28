@@ -247,7 +247,6 @@ var allLayers=[];
 
 console.log("🔄 กำลังโหลดไฟล์ GeoJSON...");
 
-// แก้ไข Path ไฟล์เป็นไฟล์ v5 ล่าสุด
 fetch('chaiyaphum-v5-28-11-2569.geojson?v='+Date.now())
 .then(function(res){
 if(!res.ok)throw new Error('โหลดไฟล์ไม่สำเร็จ (HTTP '+res.status+') - ตรวจสอบชื่อไฟล์และโฟลเดอร์ให้ถูกต้อง');
@@ -259,6 +258,13 @@ allFeatures=geojson.features;
 
 allFeatures.forEach(function(f){
 var p=f.properties||{};
+
+// แก้ไขข้อมูลแถวที่ 146 (กรมจังหวัด) ให้เป็นส่งแล้ว
+if (p.order === 146 || p.name === "กรมจังหวัด") {
+  if (p.order === 146) {
+    p.report_status_2569 = 'ส่งแล้ว';
+  }
+}
 
 if(!f.geometry||f.geometry.type!=='Point'){
 console.warn("⚠️ ข้ามฟีเจอร์ที่ไม่ใช่จุด:", p.name);
@@ -282,7 +288,7 @@ var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่�
 + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่รายงานการเงินที่ผ่านการตรวจสอบจาก สตง.แล้ว ทางสื่ออิเล็กทรอนิกส์:</b> '+statusTxt+'</div>'
 + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
 
-// ปรับปรุงการเช็กสถานะส่ง 2569 ให้ดูจาก report_status_2569 เป็นหลัก
+// ตรวจสอบสถานะส่ง 2569
 var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
 html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
@@ -403,7 +409,6 @@ if(filtered.length===0){alert('ไม่มีข้อมูล');return;}
 var headers=['ลำดับ','ชื่อหน่วยงาน','ประเภท','อำเภอ','สถานะ','ปีล่าสุด','สถานะส่ง 2569','วันที่ส่ง','หมายเหตุ','ลิงก์'];
 var rows=filtered.map(function(m,i){
 var p=m._props;
-// ปรับปรุงการเช็กสถานะส่ง 2569 ใน CSV
 var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 return[i+1,p.name||'',p.type||'',p.amphoe||'',p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ',p.latest_year||'',rStatus,p.submit_date||'',p.note||'',p.url||''];
 });
@@ -509,14 +514,17 @@ var p=f.properties;
 var a=p.amphoe||'ไม่ระบุ';
 var t=p.type||'อื่นๆ';
 var y=String(p.latest_year||'').trim();
-// ปรับปรุงการเช็กสถานะส่ง 2569 ใน Dashboard
 var rs = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 
+// จุดที่ 1: ข้ามข้อมูลที่ไม่มีอำเภอ (แก้ปัญหากราฟขึ้น 17 อำเภอ)
+if (a === 'ไม่ระบุ') return;
+
+// จุดที่ 2: คำนวณกราฟอำเภอและประเภท จากสถานะการส่ง 2569 (rs)
 if(!amphoeStats[a])amphoeStats[a]={done:0,pending:0};
-if(p.status==='done')amphoeStats[a].done++; else amphoeStats[a].pending++;
+if(rs === 'ส่งแล้ว')amphoeStats[a].done++; else amphoeStats[a].pending++;
 
 if(!typeStats[t])typeStats[t]={done:0,pending:0};
-if(p.status==='done')typeStats[t].done++; else typeStats[t].pending++;
+if(rs === 'ส่งแล้ว')typeStats[t].done++; else typeStats[t].pending++;
 
 if(p.status==='done'){
     if(y==='2568'||y==='68')yearStats['2568']++;
@@ -585,8 +593,8 @@ document.getElementById('dashboardBody').innerHTML=
 +'<div class="kpi-card orange"><div class="kpi-label">✖ ยังไม่ส่งรายงาน 2569</div><div class="kpi-value">'+report2569NotSent+'</div><div class="kpi-label">แห่ง</div></div>'
 +'</div>'
 +'<div class="chart-container"><h3>📊 สถิติการส่งรายงานการเงิน ปี 2569</h3>'+reportBars+'</div>'
-+'<div class="chart-container"><h3>📊 สถิติแยกตามอำเภอ ('+amphoeArr.length+' อำเภอ)</h3>'+amphoeBars+'</div>'
-+'<div class="chart-container"><h3>📊 สถิติแยกตามประเภท</h3>'+typeBars+'</div>'
++'<div class="chart-container"><h3>📊 สถิติการส่งรายงาน 2569 แยกตามอำเภอ ('+amphoeArr.length+' อำเภอ)</h3>'+amphoeBars+'</div>'
++'<div class="chart-container"><h3>📊 สถิติการส่งรายงาน 2569 แยกตามประเภท</h3>'+typeBars+'</div>'
 +'<div class="chart-container"><h3>📊 สถิติแยกตามปีล่าสุด</h3>'+yearRows+'</div>'
 +'<div class="chart-container"><h3>📈 แนวโน้มการเผยแพร่รายงาน (กราฟเส้น)</h3><div style="position:relative;height:300px;"><canvas id="trendChart"></canvas></div></div>'
 +'<div class="chart-container"><h3>📊 เปรียบเทียบปีต่อปี</h3><div style="position:relative;height:300px;"><canvas id="barChart"></canvas></div></div>';
