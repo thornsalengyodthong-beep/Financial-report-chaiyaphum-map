@@ -259,11 +259,16 @@ allFeatures=geojson.features;
 allFeatures.forEach(function(f){
 var p=f.properties||{};
 
-// แก้ไขข้อมูลแถวที่ 146 (กรมจังหวัด) ให้เป็นส่งแล้ว
-if (p.order === 146 || p.name === "กรมจังหวัด") {
-  if (p.order === 146) {
-    p.report_status_2569 = 'ส่งแล้ว';
-  }
+// -------------------------------------------------------------
+// ปรับปรุงข้อมูลแถวที่ 146 (กรมจังหวัด) ให้มีพิกัดและสถานะส่งแล้ว
+// -------------------------------------------------------------
+if (p.order === 146) {
+  p.report_status_2569 = 'ส่งแล้ว';
+  // ฝังพิกัดให้แถวที่ 146
+  f.geometry = {
+    type: "Point",
+    coordinates: [102.03297393923657, 15.80811103419587]
+  };
 }
 
 if(!f.geometry||f.geometry.type!=='Point'){
@@ -288,7 +293,6 @@ var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่�
 + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่รายงานการเงินที่ผ่านการตรวจสอบจาก สตง.แล้ว ทางสื่ออิเล็กทรอนิกส์:</b> '+statusTxt+'</div>'
 + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
 
-// ตรวจสอบสถานะส่ง 2569
 var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
 html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
@@ -363,7 +367,10 @@ if(name.indexOf(search)===-1&&short.indexOf(search)===-1)return false;
 return true;
 });
 clusterGroup.addLayers(filtered);
-document.getElementById('filterCount').textContent='แสดง '+filtered.length+' / '+allLayers.length+' แห่ง';
+
+// แก้ไขตัวเลขให้ดึงจาก allFeatures.length (146)
+document.getElementById('filterCount').textContent='แสดง '+filtered.length+' / '+allFeatures.length+' แห่ง';
+
 var ff=filtered.map(function(m){return{properties:m._props};});
 updateStats(ff);
 if(search&&filtered.length>0&&filtered.length<=10){
@@ -516,10 +523,10 @@ var t=p.type||'อื่นๆ';
 var y=String(p.latest_year||'').trim();
 var rs = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 
-// จุดที่ 1: ข้ามข้อมูลที่ไม่มีอำเภอ (แก้ปัญหากราฟขึ้น 17 อำเภอ)
+// ข้ามข้อมูลที่ไม่มีอำเภอ (แก้ปัญหากราฟขึ้น 17 อำเภอ)
 if (a === 'ไม่ระบุ') return;
 
-// จุดที่ 2: คำนวณกราฟอำเภอและประเภท จากสถานะการส่ง 2569 (rs)
+// คำนวณกราฟอำเภอและประเภท จากสถานะการส่ง 2569 (rs)
 if(!amphoeStats[a])amphoeStats[a]={done:0,pending:0};
 if(rs === 'ส่งแล้ว')amphoeStats[a].done++; else amphoeStats[a].pending++;
 
