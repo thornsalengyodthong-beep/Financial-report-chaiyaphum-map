@@ -94,55 +94,178 @@ var map=L.map('map',{center:[15.8068,102.0315],zoom:9});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
 
 // -------------------------------------------------------------
-// ข้อมูล GeoJSON (ฝังไว้ในโค้ดเพื่อให้เป็นไฟล์ HTML เดียว)
+// ฟังก์ชันจัดการแผนที่
 // -------------------------------------------------------------
-var geojsonData = {
-  "type": "FeatureCollection",
-  "features": [
-    {"type":"Feature","properties":{"order":1,"id":"UNIT-001","name":"กรมจังหวัด","type":"หน่วยงานราชการ","amphoe":"เมืองชัยภูมิ","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ส่งแล้ว","submit_date":"17 พ.ย. 69","note":"","url":"https://drive.google.com/file/d/1QwLGoBECjjnmz5SbRFG7uKcl-3S7HmnO/view"},"geometry":{"type":"Point","coordinates":[102.03297648859652,15.808069100622413]}},
-    {"type":"Feature","properties":{"order":2,"id":"UNIT-002","name":"มหาวิทยาลัยราชภัฏชัยภูมิ","type":"มหาวิทยาลัย","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.cpru.ac.th/"},"geometry":{"type":"Point","coordinates":[102.01591646658174,15.930339669644917]}},
-    {"type":"Feature","properties":{"order":3,"id":"UNIT-003","name":"องค์การบริหารส่วนจังหวัดชัยภูมิ","type":"อบจ.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://chpao.org/uploads/news/attachment/953482-img-42416255568.pdf"},"geometry":{"type":"Point","coordinates":[102.01435764633705,15.805328984057864]}},
-    {"type":"Feature","properties":{"order":4,"id":"UNIT-004","name":"เทศบาลเมืองชัยภูมิ","type":"เทศบาลเมือง","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"30 พ.ย. 69","note":"","url":"https://www.cyptm.go.th/files/com_news_command/2025-07_b10269c57f729cb.pdf"},"geometry":{"type":"Point","coordinates":[102.02293876776103,15.808216076308979]}},
-    {"type":"Feature","properties":{"order":5,"id":"UNIT-005","name":"เทศบาลตำบลชีลอง","type":"เทศบาลตำบล","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"29 ต.ค. 69","note":"","url":"https://www.cheelong.go.th/v/document/1034"},"geometry":{"type":"Point","coordinates":[101.98282412423004,15.754800064813978]}},
-    {"type":"Feature","properties":{"order":6,"id":"UNIT-006","name":"เทศบาลตำบลโคกสูง","type":"เทศบาลตำบล","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"30 ต.ค.69","note":"","url":"https://www.koksung.go.th/home"},"geometry":{"type":"Point","coordinates":[101.97215025976787,15.834906313123668]}},
-    {"type":"Feature","properties":{"order":7,"id":"UNIT-007","name":"เทศบาลตำบลลาดใหญ่","type":"เทศบาลตำบล","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"30 ต.ค. 69","note":"","url":"https://www.ladyai-muni.go.th/home"},"geometry":{"type":"Point","coordinates":[102.19605760243648,15.7866957756511]}},
-    {"type":"Feature","properties":{"order":8,"id":"UNIT-008","name":"เทศบาลตำบลบ้านค่ายหมื่นแผ้ว","type":"เทศบาลตำบล","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"14 ต.ค. 69","note":"","url":"https://www.bankhaimuenpheaw.go.th/project-detail?hd=17&id=29823"},"geometry":{"type":"Point","coordinates":[102.01510992102385,15.69853725035588]}},
-    {"type":"Feature","properties":{"order":9,"id":"UNIT-009","name":"องค์การบริหารส่วนตำบลซับสีทอง","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.subseetong.go.th/news-detail?hd=2&id=52401"},"geometry":{"type":"Point","coordinates":[102.05439806082109,16.101686719694023]}},
-    {"type":"Feature","properties":{"order":10,"id":"UNIT-010","name":"องค์การบริหารส่วนตำบลลาดใหญ่","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"5 พ.ย. 69","note":"","url":"https://www.ladyailocal.go.th/project-detail?hd=34&id=33320"},"geometry":{"type":"Point","coordinates":[102.21831490808285,15.778710040040664]}},
-    {"type":"Feature","properties":{"order":11,"id":"UNIT-011","name":"องค์การบริหารส่วนตำบลโนนสำราญ","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.nonsamranlocal.go.th/news-569.html"},"geometry":{"type":"Point","coordinates":[102.06568320136044,15.67226353437416]}},
-    {"type":"Feature","properties":{"order":12,"id":"UNIT-012","name":"องค์การบริหารส่วนตำบลนาเสียว","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"19 ต.ค. 69","note":"","url":"https://www.naseaw.go.th/news-detail?hd=1&id=64889"},"geometry":{"type":"Point","coordinates":[102.10779120978802,15.915459036443506]}},
-    {"type":"Feature","properties":{"order":13,"id":"UNIT-013","name":"องค์การบริหารส่วนตำบลหนองนาแซง","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.nongnasang.go.th/project-detail?hd=17&id=29783"},"geometry":{"type":"Point","coordinates":[102.02693953959258,15.728719881352275]}},
-    {"type":"Feature","properties":{"order":14,"id":"UNIT-014","name":"องค์การบริหารส่วนตำบลบุ่งคล้า","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":2564,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.abtbungkla.go.th/news.php?id_type=11"},"geometry":{"type":"Point","coordinates":[102.07005055308609,15.775016804773536]}},
-    {"type":"Feature","properties":{"order":15,"id":"UNIT-015","name":"องค์การบริหารส่วนตำบลห้วยต้อน","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":2566,"report_status_2569":"ส่งแล้ว","submit_date":"13 พ.ย. 69","note":"","url":"http://www.huayton.go.th/index.php/2015-05-28-15-54-33/206-2021-04-02-07-26-50"},"geometry":{"type":"Point","coordinates":[101.89878223774632,15.944647474091958]}},
-    {"type":"Feature","properties":{"order":16,"id":"UNIT-016","name":"องค์การบริหารส่วนตำบลท่าหินโงม","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.thahin-ngom.go.th/news-detail?hd=2&id=52567"},"geometry":{"type":"Point","coordinates":[102.033068281927,16.05818124006229]}},
-    {"type":"Feature","properties":{"order":17,"id":"UNIT-017","name":"องค์การบริหารส่วนตำบลโพนทอง","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.phonthong.go.th/1select_news.php?news_id=324"},"geometry":{"type":"Point","coordinates":[102.07005708342933,15.850905293664722]}},
-    {"type":"Feature","properties":{"order":18,"id":"UNIT-018","name":"องค์การบริหารส่วนตำบลหนองไผ่","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"19 ต.ค. 69","note":"","url":"https://www.nongphaisao.go.th/project-detail?hd=34&id=29544"},"geometry":{"type":"Point","coordinates":[102.06160362974684,15.718848084646496]}},
-    {"type":"Feature","properties":{"order":19,"id":"UNIT-019","name":"เทศบาลตำบลกุดตุ้ม","type":"เทศบาลตำบล","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.kodtum.go.th/select_news.php?news_id=1783"},"geometry":{"type":"Point","coordinates":[102.12052484267072,15.768243339744176]}},
-    {"type":"Feature","properties":{"order":20,"id":"UNIT-020","name":"องค์การบริหารส่วนตำบลนาฝาย","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.nafai-chaiyaphum.go.th/project-detail?hd=39&id=30305"},"geometry":{"type":"Point","coordinates":[102.01538773774502,15.87702241708406]}},
-    {"type":"Feature","properties":{"order":21,"id":"UNIT-021","name":"องค์การบริหารส่วนตำบลห้วยบง","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":2563,"report_status_2569":"ส่งแล้ว","submit_date":"21 ต.ค. 69","note":"","url":"https://www.huaybong.go.th/Treasury/financial_status/Financial_status30septemble63.pdf"},"geometry":{"type":"Point","coordinates":[102.17370222324986,15.85554677649271]}},
-    {"type":"Feature","properties":{"order":22,"id":"UNIT-022","name":"องค์การบริหารส่วนตำบลบ้านค่าย","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"21 ต.ค. 69","note":"","url":"https://bankhaisao.go.th/select_news.php?news_id=1771"},"geometry":{"type":"Point","coordinates":[102.03699335308431,15.673216694396316]}},
-    {"type":"Feature","properties":{"order":23,"id":"UNIT-023","name":"องค์การบริหารส่วนตำบลบ้านเล่า","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ส่งแล้ว","submit_date":"4 ธ.ค. 69","note":"","url":"https://www.banlao-sao.go.th/home"},"geometry":{"type":"Point","coordinates":[102.0682572242518,15.850460435670884]}},
-    {"type":"Feature","properties":{"order":24,"id":"UNIT-024","name":"องค์การบริหารส่วนตำบลรอบเมือง","type":"อบต.","amphoe":"เมืองชัยภูมิ","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"28 ต.ค. 69","note":"","url":"https://www.rmchaiyaphum.go.th/popdoc1.php"},"geometry":{"type":"Point","coordinates":[102.01532177204776,15.79737547013991]}},
-    {"type":"Feature","properties":{"order":25,"id":"UNIT-025","name":"เทศบาลตำบลบ้านเพชร","type":"เทศบาลตำบล","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"17 พ.ย. 69","note":"","url":"https://www.banphet-mu.go.th/index/load_data/?doc=16576"},"geometry":{"type":"Point","coordinates":[101.68790605129789,15.44336915182283]}},
-    {"type":"Feature","properties":{"order":26,"id":"UNIT-026","name":"เทศบาลตำบลบำเหน็จณรงค์","type":"เทศบาลตำบล","amphoe":"บำเหน็จณรงค์","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ส่งแล้ว","submit_date":"5 พ.ย. 69","note":"","url":"https://www.bamnetnarong.go.th/project-rev2?hd=29"},"geometry":{"type":"Point","coordinates":[101.69920198191707,15.504538061251003]}},
-    {"type":"Feature","properties":{"order":27,"id":"UNIT-027","name":"องค์การบริหารส่วนตำบลโคกเพชรพัฒนา","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":2565,"report_status_2569":"ส่งแล้ว","submit_date":"9 พ.ย. 69","note":"","url":"https://www.phetpattana.go.th/select_news.php?news_id=732"},"geometry":{"type":"Point","coordinates":[101.57311790635868,15.462054929533451]}},
-    {"type":"Feature","properties":{"order":28,"id":"UNIT-028","name":"องค์การบริหารส่วนตำบลเกาะมะนาว","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"19 พ.ย. 69","note":"","url":"https://www.kohmanow.go.th/select_news.php?news_id=1107"},"geometry":{"type":"Point","coordinates":[101.60466636031612,15.510093438396565]}},
-    {"type":"Feature","properties":{"order":29,"id":"UNIT-029","name":"องค์การบริหารส่วนตำบลบ้านตาล","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ส่งแล้ว","submit_date":"17 พ.ย. 69","note":"","url":"https://bantan.go.th/รายงาน-เงิน-ประจำปี/"},"geometry":{"type":"Point","coordinates":[101.73715315493095,15.47615300290364]}},
-    {"type":"Feature","properties":{"order":30,"id":"UNIT-030","name":"องค์การบริหารส่วนตำบลบ้านเพชร","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"11 พ.ย. 69","note":"","url":"https://bantan.go.th/%e0%b8%ab%e0%b8%99%e0%b9%89%e0%b8%b2%e0%b9%81%e0%b8%a3%e0%b8%81/"},"geometry":{"type":"Point","coordinates":[101.70521852424473,15.45112581376746]}},
-    {"type":"Feature","properties":{"order":31,"id":"UNIT-031","name":"องค์การบริหารส่วนตำบลหัวทะเล","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"16 พ.ย. 69","note":"","url":"https://www.huatalae.go.th/select_news.php?news_id=1287"},"geometry":{"type":"Point","coordinates":[101.73554063773737,15.442002258949806]}},
-    {"type":"Feature","properties":{"order":32,"id":"UNIT-032","name":"องค์การบริหารส่วนตำบลบ้านชวน","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"30 ต.ค. 69","note":"","url":"https://banchuan.go.th/public/list/data/detail/id/125/menu/1202/page/1/catid/13"},"geometry":{"type":"Point","coordinates":[101.68849389152288,15.44018307664253]}},
-    {"type":"Feature","properties":{"order":33,"id":"UNIT-033","name":"องค์การบริหารส่วนตำบลโคกเริงรมย์","type":"อบต.","amphoe":"บำเหน็จณรงค์","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.khokroengrom.go.th/select_news.php?news_id=711"},"geometry":{"type":"Point","coordinates":[101.6022374530796,15.401570151300291]}},
-    {"type":"Feature","properties":{"order":34,"id":"UNIT-034","name":"องค์การบริหารส่วนตำบลท่ากูบ","type":"อบต.","amphoe":"ซับใหญ่","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"9 พ.ย. 69","note":"","url":"https://thagoob.go.th/select_news.php?news_id=351"},"geometry":{"type":"Point","coordinates":[101.70909872424785,15.63520613524494]}},
-    {"type":"Feature","properties":{"order":35,"id":"UNIT-035","name":"องค์การบริหารส่วนตำบลซับใหญ่","type":"อบต.","amphoe":"ซับใหญ่","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"http://www.subyai.go.th"},"geometry":{"type":"Point","coordinates":[101.60926508191946,15.637150097656932]}},
-    {"type":"Feature","properties":{"order":36,"id":"UNIT-036","name":"องค์การบริหารส่วนตำบลตะโกทอง","type":"อบต.","amphoe":"ซับใหญ่","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"10 พ.ย. 69","note":"","url":"https://takotong.go.th/news.php?id_type=26"},"geometry":{"type":"Point","coordinates":[101.65369959726094,15.558126085174804]}},
-    {"type":"Feature","properties":{"order":37,"id":"UNIT-037","name":"องค์การบริหารส่วนตำบลรังงาม","type":"อบต.","amphoe":"เนินสง่า","status":"pending","status_text":"ยังไม่ดำเนินการ","latest_year":null,"report_status_2569":"ส่งแล้ว","submit_date":"19 ต.ค. 69","note":"","url":"https://www.rangam.go.th/select_news.php?news_id=729"},"geometry":{"type":"Point","coordinates":[101.96107341075243,15.485433254343015]}},
-    {"type":"Feature","properties":{"order":38,"id":"UNIT-038","name":"องค์การบริหารส่วนตำบลหนองฉิม","type":"อบต.","amphoe":"เนินสง่า","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.nongchim.go.th/project-detail?hd=34&id=30509"},"geometry":{"type":"Point","coordinates":[101.9563382089037,15.562061782403635]}},
-    {"type":"Feature","properties":{"order":39,"id":"UNIT-039","name":"องค์การบริหารส่วนตำบลตาเนิน","type":"อบต.","amphoe":"เนินสง่า","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"20 พ.ย. 69","note":"","url":"https://www.tanern.go.th/select_news.php?news_id=1253"},"geometry":{"type":"Point","coordinates":[102.01938179541119,15.57592913331232]}},
-    {"type":"Feature","properties":{"order":40,"id":"UNIT-040","name":"องค์การบริหารส่วนตำบลกะฮาด","type":"อบต.","amphoe":"เนินสง่า","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.kahad.go.th/project-detail?hd=17&id=30243"},"geometry":{"type":"Point","coordinates":[102.01390515308385,15.643656730545151]}},
-    {"type":"Feature","properties":{"order":41,"id":"UNIT-041","name":"องค์การบริหารส่วนตำบลบ้านเจียง","type":"อบต.","amphoe":"ภักดีชุมพล","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.banjiang.go.th/project-detail?hd=17&id=31143"},"geometry":{"type":"Point","coordinates":[101.49981683959774,16.019117443718653]}},
-    {"type":"Feature","properties":{"order":42,"id":"UNIT-042","name":"องค์การบริหารส่วนตำบลแหลมทอง","type":"อบต.","amphoe":"ภักดีชุมพล","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"19 พ.ย. 69","note":"","url":"https://www.laemthong.go.th/project-detail?hd=17&id=33329"},"geometry":{"type":"Point","coordinates":[101.45049710891153,15.997652178292164]}},
-    {"type":"Feature","properties":{"order":43,"id":"UNIT-043","name":"เทศบาลตำบลเจาทอง","type":"เทศบาลตำบล","amphoe":"ภักดีชุมพล","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.jaothong.go.th/index/load_data/?doc=15317"},"geometry":{"type":"Point","coordinates":[101.42373307875486,15.909265896842832]}},
-    {"type":"Feature","properties":{"order":44,"id":"UNIT-044","name":"องค์การบริหารส่วนตำบลวังทอง","type":"อบต.","amphoe":"ภักดีชุมพล","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://obt-wangthong.go.th/fileupload/202608191240926939.pdf"},"geometry":{"type":"Point","coordinates":[101.40506607271313,15.826449627650343]}},
-    {"type":"Feature","properties":{"order":45,"id":"UNIT-045","name":"เทศบาลตำบลห้วยแย้","type":"เทศบาลตำบล","amphoe":"หนองบัวระเหว","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2568,"report_status_2569":"ส่งแล้ว","submit_date":"3 พ.ย. 69","note":"","url":"https://www.huiyae.go.th/content/252/160562"},"geometry":{"type":"Point","coordinates":[101.66226329541668,15.88299273490024]}},
-    {"type":"Feature","properties":{"order":46,"id":"UNIT-046","name":"เทศบาลตำบลโคกสะอาด","type":"เทศบาลตำบล","amphoe":"หนองบัวระเหว","status":"done","status_text":"ดำเนินการแล้ว","latest_year":2567,"report_status_2569":"ยังไม่ส่ง","submit_date":"","note":"","url":"https://www.khoksaadchaiyaphum.go.th/fileupload/2025-05-149540673396.pdf"},"geometry":{"type":"Point","coordinates":[101.70055507898869,15.777822795187484]}},
-    {"type":"Feature","properties":{"order":47,"id":"UNIT-047","name":"เทศบาลตำบลหนองบัวระเหว","type":"เทศบาลตำบล","amphoe":"หนองบัวระเห
+function getYearClass(p){
+  if(p.status==='pending')return{cls:'pending',year:'X'};
+  var y=String(p.latest_year||'').trim();
+  if(y==='2568'||y==='68')return{cls:'year-68',year:'2568'};
+  if(y==='2567'||y==='67')return{cls:'year-67',year:'2567'};
+  if(y==='2566'||y==='66')return{cls:'year-66',year:'2566'};
+  if(y==='2565'||y==='65')return{cls:'year-65',year:'2565'};
+  if(y==='2564'||y==='64')return{cls:'year-64',year:'2564'};
+  if(y&&parseInt(y)>2500&&parseInt(y)<2564)return{cls:'year-64',year:y};
+  return{cls:'old',year:'-'};
+}
+
+function makeIcon(p){
+  var info=getYearClass(p);
+  var symbol='-';
+  if(p.status==='pending')symbol='X';
+  else if(info.year==='2568')symbol='68';
+  else if(info.year==='2567')symbol='67';
+  else if(info.year==='2566')symbol='66';
+  else if(info.year==='2565')symbol='65';
+  else if(info.year==='2564')symbol='64';
+  return L.divIcon({className:'',html:'<div class="pin '+info.cls+'"><span>'+symbol+'</span></div>',iconSize:[36,36],iconAnchor:[18,36],popupAnchor:[0,-36]});
+}
+
+var clusterGroup=L.markerClusterGroup({
+  showCoverageOnHover:false,maxClusterRadius:50,
+  iconCreateFunction:function(c){
+    var n=c.getChildCount();
+    return L.divIcon({html:'<div style="width:40px;height:40px;border-radius:50%;background:#1e88e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);">'+n+'</div>',className:'',iconSize:[40,40]});
+  }
+});
+map.addLayer(clusterGroup);
+
+var allFeatures = [];
+var allLayers = [];
+var amphoes = [];
+
+// โหลดข้อมูลจากไฟล์ GeoJSON
+fetch('chaiyaphum-v6-9-12-2569.geojson?v='+Date.now())
+  .then(res => {
+    if(!res.ok) throw new Error('โหลดไฟล์ไม่สำเร็จ (HTTP '+res.status+')');
+    return res.json();
+  })
+  .then(data => {
+    allFeatures = data.features;
+    
+    allFeatures.forEach(function(f){
+      var p=f.properties||{};
+      if(!f.geometry||f.geometry.type!=='Point') return;
+
+      var c=f.geometry.coordinates;
+      var lng=c[0],lat=c[1];
+      if(isNaN(lat)||isNaN(lng)) return;
+
+      if(p.amphoe && amphoes.indexOf(p.amphoe)===-1) {
+        amphoes.push(p.amphoe);
+      }
+
+      var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
+      var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
+
+      var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
+        + '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
+        + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
+        + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่:</b> '+statusTxt+'</div>'
+        + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
+
+      // -------------------------------------------------------------
+      // แก้ไขเงื่อนไข rStatus ให้ถูกต้อง
+      // -------------------------------------------------------------
+      var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
+      var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
+      
+      html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
+      
+      if (p.submit_date) html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
+      if (p.url && String(p.url).indexOf('http') === 0) {
+        html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
+      }
+      var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+      html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
+
+      var marker=L.marker([lat,lng],{icon:makeIcon(p)});
+      marker.bindPopup(html);
+      marker.bindTooltip(p.name,{direction:'top',offset:[0,-32]});
+      marker._props = p;
+      
+      allLayers.push(marker);
+    });
+
+    clusterGroup.addLayers(allLayers);
+    if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
+
+    amphoes.sort();
+    var selA = document.getElementById('filterAmphoe');
+    amphoes.forEach(function(a){
+      var o=document.createElement('option');
+      o.value=a;o.textContent=a;selA.appendChild(o);
+    });
+
+    applyFilters(); // เรียกใช้งานครั้งแรก
+  })
+  .catch(err => {
+    console.error(err);
+    alert("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + err.message);
+  });
+
+// -------------------------------------------------------------
+// ระบบ Filter
+// -------------------------------------------------------------
+function applyFilters(){
+  var type=document.getElementById('filterType').value;
+  var status=document.getElementById('filterStatus').value;
+  var amphoe=document.getElementById('filterAmphoe').value;
+  var search=document.getElementById('searchBox').value.trim().toLowerCase();
+  
+  clusterGroup.clearLayers();
+  
+  var filtered=allLayers.filter(function(m){
+    var p=m._props;
+    
+    // คำนวณสถานะจริงเพื่อใช้กรอง
+    var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
+
+    if(type!=='all'&&p.type!==type)return false;
+    if(status!=='all' && rStatus !== status) return false;
+    if(amphoe!=='all'&&p.amphoe!==amphoe)return false;
+    if(search){
+      var name=(p.name||'').toLowerCase();
+      if(name.indexOf(search)===-1)return false;
+    }
+    return true;
+  });
+  
+  clusterGroup.addLayers(filtered);
+  document.getElementById('filterCount').textContent='แสดง '+filtered.length+' / '+allFeatures.length+' แห่ง';
+}
+
+document.getElementById('filterType').addEventListener('change',applyFilters);
+document.getElementById('filterStatus').addEventListener('change',applyFilters);
+document.getElementById('filterAmphoe').addEventListener('change',applyFilters);
+document.getElementById('searchBox').addEventListener('input',applyFilters);
+
+document.getElementById('filterReset').addEventListener('click',function(){
+  document.getElementById('filterType').value='all';
+  document.getElementById('filterStatus').value='all';
+  document.getElementById('filterAmphoe').value='all';
+  document.getElementById('searchBox').value='';
+  applyFilters();
+  if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
+});
+
+// -------------------------------------------------------------
+// Legend
+// -------------------------------------------------------------
+var legend=L.control({position:'bottomright'});
+legend.onAdd=function(){
+  var div=L.DomUtil.create('div','legend');
+  div.innerHTML='<h4>สัญลักษณ์ (สีตามปีล่าสุด)</h4>'
+    +'<div class="row"><span class="dot" style="background:#1b8a3a"></span> ปี 2568 (ใหม่สุด)</div>'
+    +'<div class="row"><span class="dot" style="background:#5cb85c"></span> ปี 2567</div>'
+    +'<div class="row"><span class="dot" style="background:#f0ad4e"></span> ปี 2566</div>'
+    +'<div class="row"><span class="dot" style="background:#e87d0d"></span> ปี 2565</div>'
+    +'<div class="row"><span class="dot" style="background:#c9302c"></span> ปี 2564 หรือเก่ากว่า</div>'
+    +'<div class="row"><span class="dot" style="background:#6c757d"></span> ไม่ระบุปี</div>'
+    +'<hr>'
+    +'<div class="row"><span class="dot" style="background:#dc3545"></span> ยังไม่ดำเนินการ</div>';
+  return div;
+};
+legend.addTo(map);
+</script>
+</body>
+</html>
