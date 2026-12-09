@@ -46,7 +46,7 @@ body{margin:0;font-family:'Sarabun',sans-serif}
 .popup-link{display:inline-block;margin-top:6px;margin-right:4px;padding:4px 10px;background:#1e88e5;color:#fff;text-decoration:none;border-radius:6px;font-size:12px}
 .popup-nav{display:inline-block;margin-top:6px;padding:4px 10px;background:#ea4335;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;}
 
-/* Legend & Stats */
+/* Legend */
 .legend{background:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;line-height:1.8;max-width:300px}
 .legend h4{margin:0 0 8px;font-size:15px;color:#222}
 .legend .row{display:flex;align-items:center;gap:6px}
@@ -134,18 +134,6 @@ var map=L.map('map',{center:[15.8068,102.0315],zoom:9});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
 
 // -------------------------------------------------------------
-// ข้อมูล GeoJSON (ฝังไว้ในโค้ด)
-// -------------------------------------------------------------
-var geojsonData = {
-  "type": "FeatureCollection",
-  "features": [
-    // ... (ข้อมูลทั้ง 146 รายการที่ผมให้ไปในข้อความก่อนหน้า) ...
-    // *เพื่อไม่ให้ข้อความยาวเกินไป ผมขอละเว้นการพิมพ์ข้อมูลซ้ำตรงนี้นะครับ 
-    // *ให้คุณก๊อปปี้ Array features จากข้อความก่อนหน้ามาวางตรงนี้*
-  ]
-};
-
-// -------------------------------------------------------------
 // ฟังก์ชันจัดการแผนที่
 // -------------------------------------------------------------
 function getYearClass(p){
@@ -185,64 +173,73 @@ var allFeatures = [];
 var allLayers = [];
 var amphoes = [];
 
-// โหลดข้อมูลจากตัวแปร geojsonData
-(function initMap(){
-  allFeatures = geojsonData.features;
-  
-  allFeatures.forEach(function(f){
-    var p=f.properties||{};
-    if(!f.geometry||f.geometry.type!=='Point') return;
-
-    var c=f.geometry.coordinates;
-    var lng=c[0],lat=c[1];
-    if(isNaN(lat)||isNaN(lng)) return;
-
-    if(p.amphoe && amphoes.indexOf(p.amphoe)===-1) {
-      amphoes.push(p.amphoe);
-    }
-
-    var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
-    var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
-
-    var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
-      + '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
-      + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
-      + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่:</b> '+statusTxt+'</div>'
-      + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
-
-    var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
-    var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
+// โหลดข้อมูลจากไฟล์ GeoJSON (ชี้ไปที่ไฟล์ที่คุณอัปโหลดบน GitHub)
+fetch('chaiyaphum-v6-9-12-2569.geojson?v='+Date.now())
+  .then(res => {
+    if(!res.ok) throw new Error('โหลดไฟล์ไม่สำเร็จ (HTTP '+res.status+')');
+    return res.json();
+  })
+  .then(data => {
+    allFeatures = data.features;
     
-    html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
-    
-    if (p.submit_date) html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
-    if (p.url && String(p.url).indexOf('http') === 0) {
-      html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
-    }
-    var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-    html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
+    allFeatures.forEach(function(f){
+      var p=f.properties||{};
+      if(!f.geometry||f.geometry.type!=='Point') return;
 
-    var marker=L.marker([lat,lng],{icon:makeIcon(p)});
-    marker.bindPopup(html);
-    marker.bindTooltip(p.name,{direction:'top',offset:[0,-32]});
-    marker._props = p;
-    
-    allLayers.push(marker);
+      var c=f.geometry.coordinates;
+      var lng=c[0],lat=c[1];
+      if(isNaN(lat)||isNaN(lng)) return;
+
+      if(p.amphoe && amphoes.indexOf(p.amphoe)===-1) {
+        amphoes.push(p.amphoe);
+      }
+
+      var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
+      var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
+
+      var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
+        + '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
+        + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
+        + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่:</b> '+statusTxt+'</div>'
+        + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
+
+      var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
+      var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
+      
+      html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
+      
+      if (p.submit_date) html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
+      if (p.url && String(p.url).indexOf('http') === 0) {
+        html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
+      }
+      var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+      html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
+
+      var marker=L.marker([lat,lng],{icon:makeIcon(p)});
+      marker.bindPopup(html);
+      marker.bindTooltip(p.name,{direction:'top',offset:[0,-32]});
+      marker._props = p;
+      
+      allLayers.push(marker);
+    });
+
+    clusterGroup.addLayers(allLayers);
+    if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
+
+    amphoes.sort();
+    var selA = document.getElementById('filterAmphoe');
+    amphoes.forEach(function(a){
+      var o=document.createElement('option');
+      o.value=a;o.textContent=a;selA.appendChild(o);
+    });
+
+    applyFilters();
+    addLegend();
+  })
+  .catch(err => {
+    console.error(err);
+    alert("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + err.message);
   });
-
-  clusterGroup.addLayers(allLayers);
-  if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
-
-  amphoes.sort();
-  var selA = document.getElementById('filterAmphoe');
-  amphoes.forEach(function(a){
-    var o=document.createElement('option');
-    o.value=a;o.textContent=a;selA.appendChild(o);
-  });
-
-  applyFilters();
-  addLegend();
-})();
 
 // -------------------------------------------------------------
 // ระบบ Filter
@@ -332,7 +329,7 @@ function renderDashboard(){
     var y=String(p.latest_year||'').trim();
     var rs = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 
-    if (a === 'ไม่ระบุ') return; // ข้ามข้อมูลที่ไม่มีอำเภอ
+    if (a === 'ไม่ระบุ') return;
 
     if(!amphoeStats[a])amphoeStats[a]={done:0,pending:0};
     if(rs === 'ส่งแล้ว')amphoeStats[a].done++; else amphoeStats[a].pending++;
@@ -418,7 +415,6 @@ function renderDashboard(){
     var yearLabels=yearsOrder.map(function(y){return'ปี '+y;});
     var yearData=yearsOrder.map(function(y){return yearStats[y]||0;});
     var yearColors=['#c9302c','#e87d0d','#f0ad4e','#5cb85c','#1b8a3a'];
-    // เพิ่มกราฟตรงนี้ถ้าต้องการ
   },100);
 }
 </script>
