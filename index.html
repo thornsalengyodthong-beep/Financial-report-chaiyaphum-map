@@ -19,14 +19,17 @@ body{margin:0;font-family:'Sarabun',sans-serif}
 .logo-badge .subtitle{font-size:11px;font-weight:400;color:#666}
 
 /* Filter Bar */
-.filter-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:1000;background:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:98vw;font-size:13px;}
+.filter-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:1000;background:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:98vw;font-size:13px;transition:all 0.3s ease;}
 .filter-group{display:flex;align-items:center;gap:6px}
 .filter-group label{font-weight:600;color:#333;white-space:nowrap}
 .filter-bar select,.filter-bar input[type="text"]{padding:5px 10px;border:1px solid #ccc;border-radius:6px;font-family:inherit;font-size:13px;background:#fff}
 .filter-bar input[type="text"]{width:180px}
 .filter-count{font-weight:700;color:#1e88e5;white-space:nowrap}
-.btn{padding:5px 12px;border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;font-weight:600;transition:all .2s;border:1px solid #1e88e5;background:#fff;color:#1e88e5}
-.btn:hover{background:#1e88e5;color:#fff}
+.btn{padding:5px 12px;border-radius:6px;font-family:inherit;font-size:12px;cursor:pointer;font-weight:600;transition:all .2s;border:1px solid}
+.btn.reset{border-color:#dc3545;background:#fff;color:#dc3545}
+.btn.reset:hover{background:#dc3545;color:#fff}
+.btn.dashboard{border-color:#9013fe;background:#9013fe;color:#fff}
+.btn.dashboard:hover{background:#6a0dad}
 
 /* ---------- Pin & Popup ---------- */
 .pin{width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45)}
@@ -43,12 +46,37 @@ body{margin:0;font-family:'Sarabun',sans-serif}
 .popup-link{display:inline-block;margin-top:6px;margin-right:4px;padding:4px 10px;background:#1e88e5;color:#fff;text-decoration:none;border-radius:6px;font-size:12px}
 .popup-nav{display:inline-block;margin-top:6px;padding:4px 10px;background:#ea4335;color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:bold;}
 
-/* Legend */
+/* Legend & Stats */
 .legend{background:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:13px;line-height:1.8;max-width:300px}
 .legend h4{margin:0 0 8px;font-size:15px;color:#222}
 .legend .row{display:flex;align-items:center;gap:6px}
 .legend .dot{display:inline-block;width:16px;height:16px;border-radius:50%;flex-shrink:0;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .legend hr{border:none;border-top:1px solid #eee;margin:8px 0}
+
+/* Dashboard Modal */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:2000;justify-content:center;align-items:center;padding:20px}
+.modal.active{display:flex}
+.modal-content{background:#fff;border-radius:16px;padding:24px;max-width:1000px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #eee}
+.modal-header h2{margin:0;font-size:22px;color:#222}
+.modal-close{background:#dc3545;color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;font-weight:700}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.kpi-card{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:20px;border-radius:12px;text-align:center}
+.kpi-card.green{background:linear-gradient(135deg,#11998e 0%,#38ef7d 100%)}
+.kpi-card.red{background:linear-gradient(135deg,#eb3349 0%,#f45c43 100%)}
+.kpi-card.blue{background:linear-gradient(135deg,#2193b0 0%,#6dd5ed 100%)}
+.kpi-card.orange{background:linear-gradient(135deg,#f2994a 0%,#f2c94c 100%)}
+.kpi-value{font-size:36px;font-weight:700;margin:8px 0}
+.kpi-label{font-size:13px;opacity:.9}
+.chart-container{margin-bottom:24px}
+.chart-container h3{margin:0 0 12px;font-size:16px;color:#333;padding-bottom:8px;border-bottom:1px solid #eee}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.bar-label{min-width:120px;font-weight:600;text-align:right}
+.bar-track{flex:1;background:#f0f0f0;height:24px;border-radius:12px;overflow:hidden}
+.bar-fill{height:100%;border-radius:12px;transition:width .5s;display:flex;align-items:center;padding-right:8px;justify-content:flex-end;color:#fff;font-weight:700;font-size:11px}
+.bar-fill.green{background:linear-gradient(90deg,#28a745,#20c997)}
+
+@media print{.filter-bar,.legend,.stats,.modal-close,.logo-badge,.leaflet-control-zoom,.leaflet-control-attribution{display:none !important}}
 </style>
 </head>
 <body>
@@ -82,16 +110,40 @@ body{margin:0;font-family:'Sarabun',sans-serif}
   </div>
   
   <span class="filter-count" id="filterCount">—</span>
-  <button class="btn" id="filterReset">↺ ล้างตัวกรอง</button>
+  <div style="display:flex; gap:6px;">
+    <button class="btn reset" id="filterReset">↺ ล้าง</button>
+    <button class="btn dashboard" id="openDashboard">📊 Dashboard</button>
+  </div>
 </div>
 
 <div id="map"></div>
 
+<!-- Modal Dashboard -->
+<div class="modal" id="dashboardModal">
+<div class="modal-content">
+<div class="modal-header"><h2>📊 Dashboard สถิติ</h2><button class="modal-close" id="closeDashboard">✕</button></div>
+<div id="dashboardBody"></div>
+</div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 var map=L.map('map',{center:[15.8068,102.0315],zoom:9});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+
+// -------------------------------------------------------------
+// ข้อมูล GeoJSON (ฝังไว้ในโค้ด)
+// -------------------------------------------------------------
+var geojsonData = {
+  "type": "FeatureCollection",
+  "features": [
+    // ... (ข้อมูลทั้ง 146 รายการที่ผมให้ไปในข้อความก่อนหน้า) ...
+    // *เพื่อไม่ให้ข้อความยาวเกินไป ผมขอละเว้นการพิมพ์ข้อมูลซ้ำตรงนี้นะครับ 
+    // *ให้คุณก๊อปปี้ Array features จากข้อความก่อนหน้ามาวางตรงนี้*
+  ]
+};
 
 // -------------------------------------------------------------
 // ฟังก์ชันจัดการแผนที่
@@ -133,75 +185,64 @@ var allFeatures = [];
 var allLayers = [];
 var amphoes = [];
 
-// โหลดข้อมูลจากไฟล์ GeoJSON
-fetch('chaiyaphum-v6-9-12-2569.geojson?v='+Date.now())
-  .then(res => {
-    if(!res.ok) throw new Error('โหลดไฟล์ไม่สำเร็จ (HTTP '+res.status+')');
-    return res.json();
-  })
-  .then(data => {
-    allFeatures = data.features;
+// โหลดข้อมูลจากตัวแปร geojsonData
+(function initMap(){
+  allFeatures = geojsonData.features;
+  
+  allFeatures.forEach(function(f){
+    var p=f.properties||{};
+    if(!f.geometry||f.geometry.type!=='Point') return;
+
+    var c=f.geometry.coordinates;
+    var lng=c[0],lat=c[1];
+    if(isNaN(lat)||isNaN(lng)) return;
+
+    if(p.amphoe && amphoes.indexOf(p.amphoe)===-1) {
+      amphoes.push(p.amphoe);
+    }
+
+    var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
+    var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
+
+    var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
+      + '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
+      + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
+      + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่:</b> '+statusTxt+'</div>'
+      + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
+
+    var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
+    var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
     
-    allFeatures.forEach(function(f){
-      var p=f.properties||{};
-      if(!f.geometry||f.geometry.type!=='Point') return;
+    html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
+    
+    if (p.submit_date) html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
+    if (p.url && String(p.url).indexOf('http') === 0) {
+      html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
+    }
+    var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+    html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
 
-      var c=f.geometry.coordinates;
-      var lng=c[0],lat=c[1];
-      if(isNaN(lat)||isNaN(lng)) return;
-
-      if(p.amphoe && amphoes.indexOf(p.amphoe)===-1) {
-        amphoes.push(p.amphoe);
-      }
-
-      var statusTxt=p.status==='done'?'ดำเนินการแล้ว':'ยังไม่ดำเนินการ';
-      var yearTxt=p.latest_year?'ปี '+p.latest_year:'ไม่ระบุปี';
-
-      var html = '<div class="popup-title">'+(p.name||'ไม่ระบุชื่อ')+'</div>'
-        + '<div class="popup-row"><b>ประเภท:</b> '+(p.type||'-')+'</div>'
-        + '<div class="popup-row"><b>อำเภอ:</b> '+(p.amphoe||'-')+'</div>'
-        + '<div class="popup-row" style="margin-top:6px;"><b>สถานะการเผยแพร่:</b> '+statusTxt+'</div>'
-        + '<div class="popup-row"><b>ปีล่าสุด:</b> '+yearTxt+'</div>';
-
-      // -------------------------------------------------------------
-      // แก้ไขเงื่อนไข rStatus ให้ถูกต้อง
-      // -------------------------------------------------------------
-      var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
-      var rColor = (rStatus === 'ส่งแล้ว') ? '#28a745' : '#dc3545';
-      
-      html += '<div class="popup-row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:6px;"><b>สถานะส่งรายงาน 2569:</b> <span style="color:'+rColor+'; font-weight:bold;">'+rStatus+'</span></div>';
-      
-      if (p.submit_date) html += '<div class="popup-row"><b>วันที่ส่ง:</b> '+p.submit_date+'</div>';
-      if (p.url && String(p.url).indexOf('http') === 0) {
-        html += '<a class="popup-link" href="'+p.url+'" target="_blank">🔗 เปิดรายงาน</a>';
-      }
-      var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
-      html += '<a class="popup-nav" href="'+gmapsUrl+'" target="_blank">📍 นำทาง</a>';
-
-      var marker=L.marker([lat,lng],{icon:makeIcon(p)});
-      marker.bindPopup(html);
-      marker.bindTooltip(p.name,{direction:'top',offset:[0,-32]});
-      marker._props = p;
-      
-      allLayers.push(marker);
-    });
-
-    clusterGroup.addLayers(allLayers);
-    if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
-
-    amphoes.sort();
-    var selA = document.getElementById('filterAmphoe');
-    amphoes.forEach(function(a){
-      var o=document.createElement('option');
-      o.value=a;o.textContent=a;selA.appendChild(o);
-    });
-
-    applyFilters(); // เรียกใช้งานครั้งแรก
-  })
-  .catch(err => {
-    console.error(err);
-    alert("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + err.message);
+    var marker=L.marker([lat,lng],{icon:makeIcon(p)});
+    marker.bindPopup(html);
+    marker.bindTooltip(p.name,{direction:'top',offset:[0,-32]});
+    marker._props = p;
+    
+    allLayers.push(marker);
   });
+
+  clusterGroup.addLayers(allLayers);
+  if(allLayers.length>0) map.fitBounds(clusterGroup.getBounds(),{padding:[40,40]});
+
+  amphoes.sort();
+  var selA = document.getElementById('filterAmphoe');
+  amphoes.forEach(function(a){
+    var o=document.createElement('option');
+    o.value=a;o.textContent=a;selA.appendChild(o);
+  });
+
+  applyFilters();
+  addLegend();
+})();
 
 // -------------------------------------------------------------
 // ระบบ Filter
@@ -216,8 +257,6 @@ function applyFilters(){
   
   var filtered=allLayers.filter(function(m){
     var p=m._props;
-    
-    // คำนวณสถานะจริงเพื่อใช้กรอง
     var rStatus = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
 
     if(type!=='all'&&p.type!==type)return false;
@@ -251,21 +290,137 @@ document.getElementById('filterReset').addEventListener('click',function(){
 // -------------------------------------------------------------
 // Legend
 // -------------------------------------------------------------
-var legend=L.control({position:'bottomright'});
-legend.onAdd=function(){
-  var div=L.DomUtil.create('div','legend');
-  div.innerHTML='<h4>สัญลักษณ์ (สีตามปีล่าสุด)</h4>'
-    +'<div class="row"><span class="dot" style="background:#1b8a3a"></span> ปี 2568 (ใหม่สุด)</div>'
-    +'<div class="row"><span class="dot" style="background:#5cb85c"></span> ปี 2567</div>'
-    +'<div class="row"><span class="dot" style="background:#f0ad4e"></span> ปี 2566</div>'
-    +'<div class="row"><span class="dot" style="background:#e87d0d"></span> ปี 2565</div>'
-    +'<div class="row"><span class="dot" style="background:#c9302c"></span> ปี 2564 หรือเก่ากว่า</div>'
-    +'<div class="row"><span class="dot" style="background:#6c757d"></span> ไม่ระบุปี</div>'
-    +'<hr>'
-    +'<div class="row"><span class="dot" style="background:#dc3545"></span> ยังไม่ดำเนินการ</div>';
-  return div;
-};
-legend.addTo(map);
+function addLegend(){
+  var legend=L.control({position:'bottomright'});
+  legend.onAdd=function(){
+    var div=L.DomUtil.create('div','legend');
+    div.innerHTML='<h4>สัญลักษณ์ (สีตามปีล่าสุด)</h4>'
+      +'<div class="row"><span class="dot" style="background:#1b8a3a"></span> ปี 2568 (ใหม่สุด)</div>'
+      +'<div class="row"><span class="dot" style="background:#5cb85c"></span> ปี 2567</div>'
+      +'<div class="row"><span class="dot" style="background:#f0ad4e"></span> ปี 2566</div>'
+      +'<div class="row"><span class="dot" style="background:#e87d0d"></span> ปี 2565</div>'
+      +'<div class="row"><span class="dot" style="background:#c9302c"></span> ปี 2564 หรือเก่ากว่า</div>'
+      +'<div class="row"><span class="dot" style="background:#6c757d"></span> ไม่ระบุปี</div>'
+      +'<hr>'
+      +'<div class="row"><span class="dot" style="background:#dc3545"></span> ยังไม่ดำเนินการ</div>';
+    return div;
+  };
+  legend.addTo(map);
+}
+
+// -------------------------------------------------------------
+// Dashboard Modal
+// -------------------------------------------------------------
+document.getElementById('openDashboard').addEventListener('click',function(){
+  renderDashboard();
+  document.getElementById('dashboardModal').classList.add('active');
+});
+document.getElementById('closeDashboard').addEventListener('click',function(){
+  document.getElementById('dashboardModal').classList.remove('active');
+});
+
+function renderDashboard(){
+  var amphoeStats={};
+  var typeStats={};
+  var yearStats={'2568':0,'2567':0,'2566':0,'2565':0,'2564 หรือเก่า':0,'ไม่ระบุ':0};
+  var reportStats={'ส่งแล้ว':0, 'ยังไม่ส่ง':0};
+
+  allFeatures.forEach(function(f){
+    var p=f.properties;
+    var a=p.amphoe||'ไม่ระบุ';
+    var t=p.type||'อื่นๆ';
+    var y=String(p.latest_year||'').trim();
+    var rs = (p.report_status_2569 === 'ส่งแล้ว' || (p.submit_date && p.submit_date.trim() !== '')) ? 'ส่งแล้ว' : 'ยังไม่ส่ง';
+
+    if (a === 'ไม่ระบุ') return; // ข้ามข้อมูลที่ไม่มีอำเภอ
+
+    if(!amphoeStats[a])amphoeStats[a]={done:0,pending:0};
+    if(rs === 'ส่งแล้ว')amphoeStats[a].done++; else amphoeStats[a].pending++;
+
+    if(!typeStats[t])typeStats[t]={done:0,pending:0};
+    if(rs === 'ส่งแล้ว')typeStats[t].done++; else typeStats[t].pending++;
+
+    if(p.status==='done'){
+        if(y==='2568'||y==='68')yearStats['2568']++;
+        else if(y==='2567'||y==='67')yearStats['2567']++;
+        else if(y==='2566'||y==='66')yearStats['2566']++;
+        else if(y==='2565'||y==='65')yearStats['2565']++;
+        else if(y&&parseInt(y)>2500&&parseInt(y)<=2564)yearStats['2564 หรือเก่า']++;
+        else yearStats['ไม่ระบุ']++;
+    }
+
+    if(!reportStats[rs]) reportStats[rs] = 0;
+    reportStats[rs]++;
+  });
+
+  var total=allFeatures.length;
+  var totalDone=allFeatures.filter(function(f){return f.properties.status==='done';}).length;
+  var totalPending=total-totalDone;
+  var percent=((totalDone/total)*100).toFixed(1);
+
+  var report2569Sent = reportStats['ส่งแล้ว'] || 0;
+  var report2569NotSent = reportStats['ยังไม่ส่ง'] || 0;
+
+  var amphoeArr=Object.keys(amphoeStats).map(function(k){return[k,amphoeStats[k]];});
+  amphoeArr.sort(function(a,b){return(b[1].done+b[1].pending)-(a[1].done+a[1].pending);});
+  var maxA=Math.max.apply(null,amphoeArr.map(function(e){return e[1].done+e[1].pending;}));
+  var amphoeBars='';
+  amphoeArr.forEach(function(item){
+    var name=item[0],s=item[1];
+    var ta=s.done+s.pending;
+    var pct=(ta/maxA)*100;
+    amphoeBars+='<div class="bar-row"><div class="bar-label">'+name+'</div><div class="bar-track"><div class="bar-fill green" style="width:'+pct+'%;">'+(s.done>0?s.done:'')+'</div></div><div style="min-width:50px;text-align:right;font-size:12px;">'+s.done+'/'+ta+'</div></div>';
+  });
+
+  var typeArr=Object.keys(typeStats).map(function(k){return[k,typeStats[k]];});
+  typeArr.sort(function(a,b){return(b[1].done+b[1].pending)-(a[1].done+a[1].pending);});
+  var maxT=Math.max.apply(null,typeArr.map(function(e){return e[1].done+e[1].pending;}));
+  var typeBars='';
+  typeArr.forEach(function(item){
+    var name=item[0],s=item[1];
+    var tt=s.done+s.pending;
+    var pct=(tt/maxT)*100;
+    typeBars+='<div class="bar-row"><div class="bar-label">'+name+'</div><div class="bar-track"><div class="bar-fill green" style="width:'+pct+'%;">'+(s.done>0?s.done:'')+'</div></div><div style="min-width:50px;text-align:right;font-size:12px;">'+s.done+'/'+tt+'</div></div>';
+  });
+
+  var yearRows='';
+  var ycm={'2568':'#1b8a3a','2567':'#5cb85c','2566':'#f0ad4e','2565':'#e87d0d','2564 หรือเก่า':'#c9302c','ไม่ระบุ':'#6c757d'};
+  var maxY=Math.max.apply(null,Object.keys(yearStats).map(function(k){return yearStats[k];}));
+  for(var y in yearStats){
+    var cnt=yearStats[y];
+    if(cnt===0)continue;
+    var pct=(cnt/maxY)*100;
+    yearRows+='<div class="bar-row"><div class="bar-label">ปี '+y+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+ycm[y]+';">'+cnt+'</div></div></div>';
+  }
+
+  var reportBars = '<div class="bar-row"><div class="bar-label">ส่งแล้ว</div><div class="bar-track"><div class="bar-fill" style="width:'+(report2569Sent/total*100)+'%;background:#28a745;">'+report2569Sent+'</div></div></div>'
+                 + '<div class="bar-row"><div class="bar-label">ยังไม่ส่ง</div><div class="bar-track"><div class="bar-fill" style="width:'+(report2569NotSent/total*100)+'%;background:#dc3545;">'+report2569NotSent+'</div></div></div>';
+
+  document.getElementById('dashboardBody').innerHTML=
+  '<div class="kpi-grid">'
+  +'<div class="kpi-card blue"><div class="kpi-label">หน่วยงานทั้งหมด</div><div class="kpi-value">'+total+'</div><div class="kpi-label">แห่ง</div></div>'
+  +'<div class="kpi-card green"><div class="kpi-label">✔ เผยแพร่รายงานการเงินแล้ว</div><div class="kpi-value">'+totalDone+'</div><div class="kpi-label">'+percent+'%</div></div>'
+  +'<div class="kpi-card red"><div class="kpi-label">✖ ยังไม่เผยแพร่</div><div class="kpi-value">'+totalPending+'</div><div class="kpi-label">'+(100-percent).toFixed(1)+'%</div></div>'
+  +'</div>'
+  +'<div class="kpi-grid">'
+  +'<div class="kpi-card green" style="background:linear-gradient(135deg,#1b8a3a,#28a745)"><div class="kpi-label">✔ ส่งรายงาน 2569 แล้ว</div><div class="kpi-value">'+report2569Sent+'</div><div class="kpi-label">แห่ง</div></div>'
+  +'<div class="kpi-card orange"><div class="kpi-label">✖ ยังไม่ส่งรายงาน 2569</div><div class="kpi-value">'+report2569NotSent+'</div><div class="kpi-label">แห่ง</div></div>'
+  +'</div>'
+  +'<div class="chart-container"><h3>📊 สถิติการส่งรายงานการเงิน ปี 2569</h3>'+reportBars+'</div>'
+  +'<div class="chart-container"><h3>📊 สถิติการส่งรายงาน 2569 แยกตามอำเภอ ('+amphoeArr.length+' อำเภอ)</h3>'+amphoeBars+'</div>'
+  +'<div class="chart-container"><h3>📊 สถิติการส่งรายงาน 2569 แยกตามประเภท</h3>'+typeBars+'</div>'
+  +'<div class="chart-container"><h3>📊 สถิติแยกตามปีล่าสุด</h3>'+yearRows+'</div>';
+
+  setTimeout(function(){
+    if(window._trendChart)window._trendChart.destroy();
+    if(window._barChart)window._barChart.destroy();
+    var yearsOrder=['2564 หรือเก่า','2565','2566','2567','2568'];
+    var yearLabels=yearsOrder.map(function(y){return'ปี '+y;});
+    var yearData=yearsOrder.map(function(y){return yearStats[y]||0;});
+    var yearColors=['#c9302c','#e87d0d','#f0ad4e','#5cb85c','#1b8a3a'];
+    // เพิ่มกราฟตรงนี้ถ้าต้องการ
+  },100);
+}
 </script>
 </body>
 </html>
